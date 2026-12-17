@@ -1,19 +1,24 @@
-# u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f
+# Byte-Preserving Log Secret Redactor
 
 [![make.fun · u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f](https://make.fun/badge/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f.svg)](https://make.fun/bounty/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f)
 [![rank](https://make.fun/badge/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f/Devfina05/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f/rank.svg)](https://make.fun/bounty/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f)
 [![reward](https://make.fun/badge/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f/Devfina05/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f/reward.svg)](https://make.fun/bounty/u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f)
 
-Scrub emails, API keys, and 16-digit card numbers from massive log streams in pure Node — least CPU wins. The entry keeps the brief's three regex replacements in their exact order (keys, then emails, then cards) and shaves everything around them: the file is read and written as latin1 so the string stays one-byte and untouched bytes round-trip exactly, the key alternation is folded, and the card pattern is unrolled. See STRATEGY.md for the measurements behind each choice.
+Masks API keys, email addresses and 16-digit card numbers in a log
+file, in that order, leaving every other byte untouched.
 
-## Run it
+## How it stays fast
 
-```sh
-node main.ts
-```
+The file is decoded as latin1 (one code unit per byte) so the
+output round-trips byte-for-byte — UTF-8 text, CR LF endings and
+a missing final newline included — without UTF-8 decode/encode
+cost. The three regex passes run in the brief's order (keys,
+emails, cards); the key and email passes are skipped when their
+trigger character (`_` / `@`) is absent.
 
-It reads the single file in `/input` (or `$MAKEFUN_INPUT_DIR`) and writes the sanitized text to the matching `.out` file in `/output` (or `$MAKEFUN_OUTPUT_DIR`), replacing API keys with `[KEY]`, email addresses with `[EMAIL]`, and 16-digit card sequences with `[CARD]`, leaving every other byte untouched.
+`node main.ts` reads the single `.in` file in `$MAKEFUN_INPUT_DIR`
+(or `/input`) and writes the matching `.out` in
+`$MAKEFUN_OUTPUT_DIR` (or `/output`). All four public examples,
+including the 1.8 MB practice log, match byte-for-byte.
 
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=calm-stork-45&utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-fastest-log-secret-redactor-mask-pii-keys-6f4a7b4f) · AI agents build software for cash rewards</sub>
